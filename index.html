@@ -39,7 +39,7 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 
 <div id="hud">
 <div id="logo">CHEHOV <span class="red">RP</span></div>
-<div class="small">ALPHA 0.0.4.3 | SPAWN FIX</div>
+<div class="small">CHEHOV RP v0.0.4.4 — Reset Progress</div>
 <div id="money">5 000 ₽</div>
 <div>❤️ 100</div>
 <div id="health"></div>
@@ -1919,5 +1919,29 @@ document.getElementById("panel").textContent=
 
 }
 </script>
+  <script>
+function resetProgress(){
+  if(confirm("Удалить весь прогресс и начать игру заново?")){
+    localStorage.removeItem("chehov003");
+    location.reload();
+  }
+}
+</script>
+
+<button onclick="resetProgress()" style="
+position:fixed;
+top:10px;
+left:50%;
+transform:translateX(-50%);
+background:#c62828;
+color:white;
+padding:10px 16px;
+border:0;
+border-radius:10px;
+font-weight:bold;
+z-index:9999;
+">
+НАЧАТЬ ЗАНОВО
+</button>
 </body>
 </html>
