@@ -4,10 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CHEHOV RP 0.0.3.1</title>
+<title>CHEHOV RP 0.0.4</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial;touch-action:none}
+body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial,sans-serif;touch-action:none}
 #world{position:fixed;inset:0}
 #hud{position:fixed;top:15px;left:15px;text-shadow:0 2px 5px black;pointer-events:none}
 #logo{font-size:25px;font-weight:900}
@@ -39,7 +39,7 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 
 <div id="hud">
 <div id="logo">CHEHOV <span class="red">RP</span></div>
-<div class="small">ALPHA 0.0.3.1 | REAL LIFE</div>
+<div class="small">ALPHA 0.0.4 | CAR UPDATE</div>
 <div id="money">5 000 ₽</div>
 <div>❤️ 100</div>
 <div id="health"></div>
@@ -53,6 +53,7 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 <button id="menuBtn">☰</button>
 <button id="passportBtn">🪪</button>
 <button id="inventoryBtn">🎒</button>
+<button id="cameraBtn">📷</button>
 </div>
 
 <div id="joy"><div id="stick"></div></div>
@@ -120,7 +121,7 @@ scene.background=new THREE.Color(0xaecde5);
 scene.fog=new THREE.Fog(0xaecde5,75,240);
 
 const camera=new THREE.PerspectiveCamera(
-65,innerWidth/innerHeight,0.1,350
+65,innerWidth/innerHeight,0.06,350
 );
 
 const renderer=new THREE.WebGLRenderer({
@@ -218,8 +219,6 @@ Math.random()*256,1,1);
 const t=new THREE.CanvasTexture(c);
 t.wrapS=t.wrapT=THREE.RepeatWrapping;
 t.colorSpace=THREE.SRGBColorSpace;
-t.anisotropy=Math.min(4,
-renderer.capabilities.getMaxAnisotropy());
 return t;
 }
 
@@ -449,82 +448,381 @@ box(0.9,1.8,0.55,0x344c60,11.8,0.9,-16);
 box(0.65,0.45,0.06,0x55bbff,11.8,1.4,-15.7);
 box(0.6,0.12,0.22,0x222222,11.8,0.95,-15.65);
 
+// СОЗДАНИЕ СТЕКОЛ
+
+function glassPanel(points,material,parent){
+const vertices=new Float32Array(
+points.flat()
+);
+
+const geometry=new THREE.BufferGeometry();
+
+geometry.setAttribute(
+"position",
+new THREE.BufferAttribute(vertices,3)
+);
+
+geometry.setIndex([0,1,2,0,2,3]);
+geometry.computeVertexNormals();
+
+const mesh=new THREE.Mesh(
+geometry,material
+);
+
+mesh.castShadow=false;
+mesh.renderOrder=2;
+parent.add(mesh);
+return mesh;
+}
+
+function pillar(a,b,width,material,parent){
+const start=new THREE.Vector3(...a);
+const end=new THREE.Vector3(...b);
+const delta=end.clone().sub(start);
+
+const m=box(
+width,delta.length(),width,
+material,0,0,0,parent
+);
+
+m.position.copy(start).add(end).multiplyScalar(0.5);
+
+m.quaternion.setFromUnitVectors(
+new THREE.Vector3(0,1,0),
+delta.normalize()
+);
+
+return m;
+}
+
+// НОВЫЕ АВТОМОБИЛИ
+
 function createCar(x,z,color,name,kind="civil"){
+
 const g=new THREE.Group();
 g.position.set(x,0,z);
 scene.add(g);
 
 const paint=new THREE.MeshStandardMaterial({
-color,roughness:0.35,metalness:0.3
+color,
+roughness:0.32,
+metalness:0.35
 });
-
-box(1.8,0.5,4.2,paint,0,0.65,0,g);
-box(1.76,0.25,4.02,paint,0,1.0,0,g);
 
 const glass=new THREE.MeshStandardMaterial({
-color:0x344a5c,roughness:0.2,metalness:0.25
+color:0x9cc8df,
+roughness:0.08,
+metalness:0.05,
+transparent:true,
+opacity:0.23,
+depthWrite:false,
+side:THREE.DoubleSide
 });
 
-const cabin=new THREE.Mesh(
-new THREE.CylinderGeometry(1,1.32,0.65,4),
-glass
-);
-cabin.rotation.y=Math.PI/4;
-cabin.scale.set(0.85,1,1.25);
-cabin.position.set(0,1.35,-0.15);
-cabin.castShadow=true;
-g.add(cabin);
+const dark=0x202327;
 
-box(1.48,0.12,1.65,paint,0,1.72,-0.15,g);
-box(1.65,0.15,1.15,paint,0,1.12,1.35,g);
-box(1.65,0.12,0.8,paint,0,1.12,-1.6,g);
+// Кузов и пол
+
+box(1.8,0.42,4.2,paint,0,0.61,0,g);
+box(1.72,0.10,3.9,dark,0,0.86,0,g);
+
+// Капот
+
+box(1.78,0.25,1.15,paint,0,0.96,1.5,g);
+box(1.7,0.07,1.13,paint,0,1.12,1.5,g);
+
+// Багажник
+
+box(1.78,0.25,0.92,paint,0,0.96,-1.62,g);
+
+// Крыша
+
+box(1.45,0.10,1.62,paint,0,1.77,-0.12,g);
+
+// Двери
+
+for(const s of [-1,1]){
+
+box(0.12,0.32,2.15,paint,s*0.84,0.98,-0.08,g);
+
+box(0.035,0.3,0.025,dark,s*0.91,0.98,-0.2,g);
+
+box(0.04,0.055,0.22,dark,s*0.92,1.07,0.05,g);
+box(0.04,0.055,0.22,dark,s*0.92,1.07,-0.9,g);
+
+// Передняя стойка
+
+pillar(
+[s*0.84,1.13,0.98],
+[s*0.69,1.74,0.69],
+0.075,paint,g
+);
+
+// Средняя стойка
+
+pillar(
+[s*0.84,1.13,-0.18],
+[s*0.69,1.74,-0.18],
+0.075,paint,g
+);
+
+// Задняя стойка
+
+pillar(
+[s*0.84,1.13,-1.18],
+[s*0.69,1.74,-0.93],
+0.085,paint,g
+);
+
+// Переднее боковое окно
+
+glassPanel([
+[s*0.84,1.13,0.98],
+[s*0.84,1.13,-0.18],
+[s*0.69,1.74,-0.18],
+[s*0.69,1.74,0.69]
+],glass,g);
+
+// Заднее боковое окно
+
+glassPanel([
+[s*0.84,1.13,-0.18],
+[s*0.84,1.13,-1.18],
+[s*0.69,1.74,-0.93],
+[s*0.69,1.74,-0.18]
+],glass,g);
+
+// Зеркала
+
+box(0.24,0.13,0.26,paint,s*1.03,1.23,0.78,g);
+
+box(0.18,0.09,0.025,0x9caab5,
+s*1.03,1.23,0.635,g);
+
+// Фары
+
+box(0.55,0.22,0.08,0xfff0cc,
+s*0.57,0.94,2.12,g);
+
+box(0.45,0.20,0.08,0xc50000,
+s*0.61,0.94,-2.12,g);
+}
+
+// Лобовое стекло
+
+glassPanel([
+[-0.84,1.13,0.98],
+[0.84,1.13,0.98],
+[0.69,1.74,0.69],
+[-0.69,1.74,0.69]
+],glass,g);
+
+// Заднее стекло
+
+glassPanel([
+[-0.84,1.13,-1.18],
+[0.84,1.13,-1.18],
+[0.69,1.74,-0.93],
+[-0.69,1.74,-0.93]
+],glass,g);
+
+// Сиденья
+
+for(const s of [-1,1]){
+box(0.53,0.15,0.55,0x34363b,
+s*0.40,0.98,0.28,g);
+
+const back=box(
+0.53,0.48,0.14,0x34363b,
+s*0.40,1.20,-0.02,g
+);
+
+back.rotation.x=-0.12;
+
+box(0.25,0.18,0.15,0x34363b,
+s*0.40,1.52,-0.05,g);
+}
+
+// Задний диван
+
+box(1.42,0.18,0.48,0x34363b,
+0,0.99,-0.73,g);
+
+box(1.42,0.42,0.15,0x34363b,
+0,1.19,-1.02,g);
+
+// Приборная панель
+
+box(1.52,0.19,0.29,0x202327,
+0,1.20,0.85,g);
+
+box(0.31,0.09,0.03,0x0d1822,
+0.40,1.29,0.69,g);
+
+box(0.18,0.10,0.03,0x334c61,
+0,1.21,0.69,g);
+
+// Центральная консоль
+
+box(0.20,0.18,0.58,0x262626,
+0,0.99,0.28,g);
+
+box(0.035,0.17,0.035,0xaaaaaa,
+0,1.15,0.42,g);
+
+ellipsoid(0.055,0.055,0.055,
+0x222222,0,1.25,0.42,g);
+
+// Руль
+
+const steering=new THREE.Group();
+steering.position.set(0.40,1.29,0.56);
+steering.rotation.x=-0.35;
+g.add(steering);
+
+const wheelRing=new THREE.Mesh(
+new THREE.TorusGeometry(0.18,0.025,8,24),
+mat(0x171717)
+);
+
+steering.add(wheelRing);
+
+box(0.28,0.035,0.035,
+0x222222,0,0,0,steering);
+
+box(0.035,0.15,0.035,
+0x222222,0,-0.07,0,steering);
+
+// Бамперы и номера
+
+box(1.8,0.17,0.18,dark,0,0.48,2.1,g);
+box(1.8,0.17,0.18,dark,0,0.48,-2.1,g);
+
+box(0.65,0.17,0.05,0xeeeeee,
+0,0.71,2.23,g);
+
+box(0.65,0.17,0.05,0xeeeeee,
+0,0.71,-2.23,g);
+
+box(0.55,0.16,0.05,dark,
+0,0.95,2.14,g);
+
+for(let i=-2;i<=2;i++){
+box(0.035,0.12,0.025,0x999999,
+i*0.1,0.95,2.18,g);
+}
+
+// Колеса
 
 const wheels=[];
 
 for(const s of [-1,1]){
-box(0.58,0.22,0.08,0xfff0cc,s*0.58,0.9,2.12,g);
-box(0.46,0.2,0.08,0xb80000,s*0.62,0.9,-2.12,g);
-box(0.23,0.15,0.3,paint,s*1.03,1.27,0.65,g);
-
 for(const z0 of [-1.35,1.35]){
+
 const pivot=new THREE.Group();
 pivot.position.set(s*0.91,0.36,z0);
 g.add(pivot);
 
-const wheel=new THREE.Mesh(
-new THREE.CylinderGeometry(0.36,0.36,0.24,18),
-mat(0x171717)
+const spin=new THREE.Group();
+pivot.add(spin);
+
+const tire=new THREE.Mesh(
+new THREE.CylinderGeometry(
+0.36,0.36,0.24,20
+),
+mat(0x151515)
 );
-wheel.rotation.z=Math.PI/2;
-wheel.castShadow=true;
-pivot.add(wheel);
+
+tire.rotation.z=Math.PI/2;
+tire.castShadow=true;
+spin.add(tire);
 
 const hub=new THREE.Mesh(
-new THREE.CylinderGeometry(0.21,0.21,0.26,12),
-mat(0xa6a6a6)
+new THREE.CylinderGeometry(
+0.23,0.23,0.26,16
+),
+mat(0xaaaaaa)
 );
+
 hub.rotation.z=Math.PI/2;
-pivot.add(hub);
+spin.add(hub);
 
-wheels.push(pivot);
+for(let j=0;j<5;j++){
+const a=j*Math.PI*2/5;
+
+box(0.025,0.045,0.045,0x333333,
+s*0.14,
+Math.cos(a)*0.14,
+Math.sin(a)*0.14,
+spin);
 }
 
-for(const z0 of [-0.55,0.45]){
-box(0.025,0.055,0.2,0x333333,
-s*0.91,1.03,z0,g);
+wheels.push({
+pivot,spin,front:z0>0
+});
 }
 }
 
-box(1.8,0.2,0.18,0x252525,0,0.45,2.1,g);
-box(1.8,0.2,0.18,0x252525,0,0.45,-2.1,g);
-box(0.65,0.18,0.05,0xeeeeee,0,0.7,-2.23,g);
-box(0.65,0.18,0.05,0xeeeeee,0,0.7,2.23,g);
+// Водитель
+
+const driver=new THREE.Group();
+driver.position.set(0.40,0,0.25);
+g.add(driver);
+
+ellipsoid(0.21,0.23,0.14,
+0x293f55,0,1.25,0,driver);
+
+ellipsoid(0.115,0.15,0.12,
+0xd4a17d,0,1.56,0,driver);
+
+ellipsoid(0.12,0.065,0.12,
+0x34291f,0,1.66,-0.015,driver);
+
+for(const s of [-1,1]){
+ellipsoid(0.055,0.055,0.16,
+0x293f55,s*0.15,1.28,0.16,driver);
+
+ellipsoid(0.05,0.05,0.055,
+0xd4a17d,s*0.15,1.29,0.30,driver);
+}
+
+driver.visible=false;
+
+// Шашечки такси
 
 if(kind==="taxi"){
-box(0.65,0.22,0.35,0xffcc00,0,1.9,0,g);
+
+box(0.65,0.22,0.35,
+0xffcc00,0,1.93,0,g);
+
+for(const s of [-1,1]){
+for(let i=0;i<8;i++){
+for(let j=0;j<2;j++){
+
+if((i+j)%2===0){
+
+box(0.025,0.08,0.13,
+0x222222,
+s*0.91,
+0.93+j*0.08,
+-0.7+i*0.13,g);
+
+}
+}
+}
+}
 }
 
-const car={mesh:g,name,kind,speed:0,wheels};
+const car={
+mesh:g,
+name,
+kind,
+speed:0,
+wheels,
+driver,
+steering
+};
+
 cars.push(car);
 return car;
 }
@@ -550,6 +848,8 @@ createCar(5,30+n*6,item.color,item.name,"owned");
 
 data.owned.forEach(spawnOwned);
 
+// ПЕРСОНАЖ
+
 const player=new THREE.Group();
 scene.add(player);
 player.position.set(2,0,5);
@@ -565,6 +865,7 @@ const legs=[];
 const arms=[];
 
 for(const s of [-1,1]){
+
 ellipsoid(0.035,0.065,0.035,0xd4a17d,s*0.16,1.88,0,player);
 ellipsoid(0.025,0.018,0.012,0x333333,s*0.065,1.92,0.145,player);
 
@@ -598,6 +899,7 @@ let joyId=null;
 let lookId=null;
 let lastX=0,lastY=0;
 let manualCamera=0;
+let firstPerson=false;
 
 const marker=new THREE.Mesh(
 new THREE.CylinderGeometry(1.2,1.2,3,24,1,true),
@@ -636,7 +938,7 @@ resetControls();
 function mainMenu(){
 openPanel(`
 <h1>CHEHOV <span class="red">RP</span></h1>
-<p>REAL LIFE • ALPHA 0.0.3.1</p>
+<p>ALPHA 0.0.4 • CAR UPDATE</p>
 <p>Добро пожаловать в город Чехов</p>
 <button class="primary" id="play">ИГРАТЬ</button>
 <button id="help">Управление</button>
@@ -655,7 +957,8 @@ openPanel(`
 <p>Джойстик — движение.<br>
 Свайп по миру — камера.<br>
 Действие — машина или организация.<br>
-В машине: вверх — газ, вниз — задний ход, в стороны — руль.</p>
+В машине: вверх — газ, вниз — задний ход, в стороны — руль.<br>
+📷 — переключение камеры.</p>
 <button id="back">Назад</button>
 `);
 $("back").onclick=mainMenu;
@@ -685,10 +988,12 @@ openPanel(`
 
 $("register").onclick=()=>{
 const name=$("nameInput").value.trim();
+
 if(name.length<3||!name.includes(" ")){
 notify("Введи имя и фамилию");
 return;
 }
+
 data.name=name;
 save();
 closePanel();
@@ -707,7 +1012,9 @@ openPanel(`
 <button id="close">Закрыть</button>
 `);
 
-$("personName").textContent=data.name||"Не зарегистрирован";
+$("personName").textContent=
+data.name||"Не зарегистрирован";
+
 $("close").onclick=closePanel;
 }
 
@@ -724,6 +1031,7 @@ openPanel(`
 
 for(const id of data.owned){
 const item=catalog.find(c=>c.id===id);
+
 if(item){
 const p=document.createElement("p");
 p.textContent="🚘 "+item.name;
@@ -744,6 +1052,7 @@ openPanel(`
 
 for(const item of catalog){
 const b=document.createElement("button");
+
 b.textContent=item.name+" — "+rub(item.price);
 b.disabled=data.owned.includes(item.id);
 
@@ -835,6 +1144,7 @@ openPanel(`
 "Доставь посылку в отмеченную точку города."}</p>
 <p>Оплата: ${taxi?"1 200":"750"} ₽</p>
 <button class="primary" id="startJob">Начать работу</button>
+<button id="cancelJob">Отменить текущий заказ</button>
 <button id="close">Закрыть</button>
 `);
 
@@ -848,14 +1158,29 @@ const dest=destinations[
 Math.floor(Math.random()*destinations.length)
 ];
 
-job={type,x:dest.x,z:dest.z,reward:taxi?1200:750};
+job={
+type,
+x:dest.x,
+z:dest.z,
+reward:taxi?1200:750
+};
 
 marker.position.set(job.x,1.5,job.z);
 marker.visible=true;
 
-$("jobHud").textContent=taxi?"Работа: таксист":"Работа: курьер";
+$("jobHud").textContent=
+taxi?"Работа: таксист":"Работа: курьер";
+
 closePanel();
 notify("Следуй к зелёной метке на карте");
+};
+
+$("cancelJob").onclick=()=>{
+job=null;
+marker.visible=false;
+$("jobHud").textContent="";
+closePanel();
+notify("Заказ отменён");
 };
 
 $("close").onclick=closePanel;
@@ -887,6 +1212,8 @@ $("jobHud").textContent="";
 save();
 notify("Заказ выполнен! +"+rub(reward));
 }
+
+// ДЖОЙСТИК
 
 const joy=$("joy");
 const stick=$("stick");
@@ -950,11 +1277,15 @@ $("run").onlostpointercapture=()=>{
 running=false;
 };
 
+// КАМЕРА
+
 renderer.domElement.onpointerdown=e=>{
-if(paused||lookId!==null)return;
+if(paused||lookId!==null||firstPerson)return;
+
 lookId=e.pointerId;
 lastX=e.clientX;
 lastY=e.clientY;
+
 renderer.domElement.setPointerCapture(e.pointerId);
 };
 
@@ -980,6 +1311,26 @@ if(e.pointerId===lookId)lookId=null;
 renderer.domElement.onpointerup=endLook;
 renderer.domElement.onpointercancel=endLook;
 renderer.domElement.onlostpointercapture=endLook;
+
+$("cameraBtn").onclick=()=>{
+if(!activeCar){
+notify("Сначала сядь в автомобиль");
+return;
+}
+
+firstPerson=!firstPerson;
+
+activeCar.driver.visible=!firstPerson;
+
+yaw=activeCar.mesh.rotation.y+Math.PI;
+manualCamera=0;
+
+notify(firstPerson?
+"Камера из салона":
+"Камера от третьего лица");
+};
+
+// СТОЛКНОВЕНИЯ
 
 function blocked(x,z,r,ignoreCar=null){
 if(Math.abs(x)>110||Math.abs(z)>110)return true;
@@ -1050,20 +1401,25 @@ player.position.z-job.z
 )<4;
 }
 
+// ПОСАДКА И ВЫХОД ИЗ МАШИНЫ
+
 $("action").onclick=()=>{
 if(paused)return;
 
 if(nearJob()&&job.type==="taxi"&&
 activeCar&&activeCar.kind==="taxi"){
+
 if(Math.abs(activeCar.speed)>1){
 notify("Сначала остановись");
 return;
 }
+
 finishJob();
 return;
 }
 
 if(activeCar){
+
 if(Math.abs(activeCar.speed)>1){
 notify("Сначала остановись");
 return;
@@ -1073,8 +1429,12 @@ const c=activeCar.mesh;
 let found=false;
 
 for(const s of [1,-1]){
-const x=c.position.x+Math.cos(c.rotation.y)*s*2.2;
-const z=c.position.z-Math.sin(c.rotation.y)*s*2.2;
+
+const x=c.position.x+
+Math.cos(c.rotation.y)*s*2.2;
+
+const z=c.position.z-
+Math.sin(c.rotation.y)*s*2.2;
 
 if(!blocked(x,z,0.4,activeCar)){
 player.position.set(x,0,z);
@@ -1089,8 +1449,11 @@ return;
 }
 
 activeCar.speed=0;
-player.visible=true;
+activeCar.driver.visible=false;
 activeCar=null;
+firstPerson=false;
+player.visible=true;
+
 $("run").textContent="БЕГ";
 $("speed").style.display="none";
 resetControls();
@@ -1115,16 +1478,21 @@ return;
 const c=nearestCar();
 
 if(c){
+
 activeCar=c;
 c.speed=0;
+c.driver.visible=true;
 player.visible=false;
 
+firstPerson=false;
 yaw=c.mesh.rotation.y+Math.PI;
 manualCamera=0;
 
 $("run").textContent="ТОРМОЗ";
 $("speed").style.display="block";
+
 resetControls();
+
 }else{
 notify("Подойди к машине или организации");
 }
@@ -1133,6 +1501,8 @@ notify("Подойди к машине или организации");
 $("menuBtn").onclick=mainMenu;
 $("passportBtn").onclick=passport;
 $("inventoryBtn").onclick=inventory;
+
+// МИНИ-КАРТА
 
 const map=$("map");
 const ctx=map.getContext("2d");
@@ -1146,8 +1516,14 @@ const mx=x=>90+(x-pos.x)*scale;
 const mz=z=>90+(z-pos.z)*scale;
 
 ctx.fillStyle="#454545";
-ctx.fillRect(mx(-7),mz(-115),14*scale,230*scale);
-ctx.fillRect(mx(-115),mz(-7),230*scale,14*scale);
+
+ctx.fillRect(
+mx(-7),mz(-115),14*scale,230*scale
+);
+
+ctx.fillRect(
+mx(-115),mz(-7),230*scale,14*scale
+);
 
 ctx.fillStyle="#b5b0a7";
 
@@ -1169,13 +1545,17 @@ mz(c.mesh.position.z)-2,4,4
 }
 
 for(const p of places){
-ctx.fillStyle="#"+p.color.toString(16).padStart(6,"0");
+
+ctx.fillStyle="#"+
+p.color.toString(16).padStart(6,"0");
+
 ctx.beginPath();
 ctx.arc(mx(p.x),mz(p.z),5,0,Math.PI*2);
 ctx.fill();
 }
 
 if(job){
+
 let dx=(job.x-pos.x)*scale;
 let dz=(job.z-pos.z)*scale;
 const len=Math.hypot(dx,dz);
@@ -1187,6 +1567,7 @@ dz=dz/len*75;
 
 ctx.strokeStyle="#66ff99";
 ctx.setLineDash([4,4]);
+
 ctx.beginPath();
 ctx.moveTo(90,90);
 ctx.lineTo(90+dx,90+dz);
@@ -1208,12 +1589,14 @@ player.rotation.y;
 
 ctx.rotate(Math.PI-heading);
 ctx.fillStyle="white";
+
 ctx.beginPath();
 ctx.moveTo(0,-9);
 ctx.lineTo(5,6);
 ctx.lineTo(-5,6);
 ctx.closePath();
 ctx.fill();
+
 ctx.restore();
 
 ctx.font="bold 12px Arial";
@@ -1221,9 +1604,12 @@ ctx.fillStyle="white";
 ctx.fillText("N",86,15);
 }
 
+// ДЕНЬ И НОЧЬ
+
 const clock=new THREE.Clock();
 const target=new THREE.Vector3();
 const camTarget=new THREE.Vector3();
+const lookTarget=new THREE.Vector3();
 const dayColor=new THREE.Color(0xaecde5);
 const nightColor=new THREE.Color(0x101a35);
 
@@ -1233,6 +1619,7 @@ let lightTimer=0;
 camera.position.set(2,5,12);
 
 function updateTime(dt){
+
 gameHour=(gameHour+dt*0.06)%24;
 
 lightTimer+=dt;
@@ -1251,7 +1638,9 @@ Math.sin((gameHour-6)/24*Math.PI*2)*1.6+0.15,
 0.04,1
 );
 
-scene.background.copy(nightColor).lerp(dayColor,daylight);
+scene.background.copy(nightColor)
+.lerp(dayColor,daylight);
+
 scene.fog.color.copy(scene.background);
 ambient.intensity=0.4+daylight*1.6;
 sun.intensity=daylight*2.4;
@@ -1261,7 +1650,10 @@ lm.emissiveIntensity=(1-daylight)*2;
 }
 }
 
+// ИГРОВОЙ ЦИКЛ
+
 function animate(){
+
 requestAnimationFrame(animate);
 
 const dt=Math.min(clock.getDelta(),0.05);
@@ -1275,6 +1667,7 @@ if(activeCar){
 const c=activeCar;
 
 // Газ и задний ход
+
 const throttle=-joyY;
 
 c.speed+=throttle*10*dt;
@@ -1291,13 +1684,13 @@ c.speed=clamp(c.speed,-7,27);
 
 if(Math.abs(c.speed)<0.03)c.speed=0;
 
-// ИСПРАВЛЕННЫЙ РУЛЬ
-// Влево — налево, вправо — направо
-c.mesh.rotation.y+=joyX*
+// Правильное направление руля
+
+const turn=joyX*
 Math.min(Math.abs(c.speed)/3,1)*
 Math.sign(c.speed)*1.5*dt;
 
-const angle=c.mesh.rotation.y;
+const angle=c.mesh.rotation.y+turn;
 
 const nx=c.mesh.position.x+
 Math.sin(angle)*c.speed*dt;
@@ -1306,24 +1699,41 @@ const nz=c.mesh.position.z+
 Math.cos(angle)*c.speed*dt;
 
 if(!blocked(nx,nz,1.9,c)){
+
+c.mesh.rotation.y=angle;
 c.mesh.position.x=nx;
 c.mesh.position.z=nz;
 
-for(const wheel of c.wheels){
-wheel.rotation.x+=c.speed*dt/0.36;
+for(const w of c.wheels){
+w.spin.rotation.x+=c.speed*dt/0.36;
 }
 
 }else{
 c.speed=0;
 }
 
+// Поворот передних колёс
+
+for(const w of c.wheels){
+
+const desired=w.front?joyX*0.45:0;
+
+w.pivot.rotation.y+=
+(desired-w.pivot.rotation.y)*
+Math.min(1,dt*12);
+}
+
+c.steering.rotation.z=-joyX*0.8;
+
 player.position.copy(c.mesh.position);
 target.copy(c.mesh.position);
 
-// Автоматическая камера за машиной
+// Автоматическая камера
+
 manualCamera=Math.max(0,manualCamera-dt);
 
 if(manualCamera===0&&lookId===null){
+
 const desiredYaw=c.mesh.rotation.y+Math.PI;
 
 const difference=Math.atan2(
@@ -1338,16 +1748,21 @@ $("speed").textContent=
 Math.round(Math.abs(c.speed)*3.6)+" км/ч";
 
 if(nearJob()&&job.type==="taxi"&&c.kind==="taxi"){
+
 $("action").textContent="ЗАКАЗ";
 $("hint").textContent="Остановись и заверши поездку";
+
 }else{
+
 $("action").textContent="ВЫЙТИ";
 $("hint").textContent=c.name;
+
 }
 
 }else{
 
-// Управление относительно камеры
+// Управление персонажем
+
 const dx=joyX*Math.cos(yaw)+
 joyY*Math.sin(yaw);
 
@@ -1381,8 +1796,10 @@ arms[0].rotation.x=-a;
 arms[1].rotation.x=a;
 
 }else{
+
 legs.forEach(l=>l.rotation.x=0);
 arms.forEach(a=>a.rotation.x=0);
+
 }
 
 target.copy(player.position);
@@ -1391,26 +1808,55 @@ const p=nearestPlace();
 const car=nearestCar();
 
 if(nearJob()&&job.type==="courier"){
+
 $("action").textContent="ЗАКАЗ";
 $("hint").textContent="Завершить заказ";
+
 }else if(p){
+
 $("action").textContent="ОТКРЫТЬ";
 $("hint").textContent=p.name;
+
 }else if(car){
+
 $("action").textContent="В МАШИНУ";
 $("hint").textContent=car.name;
+
 }else{
+
 $("action").textContent="ДЕЙСТВИЕ";
 $("hint").textContent=job?
 "Следуй к зелёной метке":
 "Найди работу или автомобиль";
+
 }
 }
 
 }else{
+
 target.copy(activeCar?
 activeCar.mesh.position:player.position);
+
 }
+
+// Вид из салона
+
+if(firstPerson&&activeCar){
+
+camTarget.set(0.40,1.58,0.30);
+
+activeCar.mesh.localToWorld(camTarget);
+
+lookTarget.set(0.40,1.48,20);
+
+activeCar.mesh.localToWorld(lookTarget);
+
+camera.position.copy(camTarget);
+camera.lookAt(lookTarget);
+
+}else{
+
+// Вид от третьего лица
 
 const distance=activeCar?9:6.5;
 
@@ -1427,6 +1873,8 @@ camTarget,1-Math.exp(-9*dt)
 camera.lookAt(
 target.x,target.y+1.2,target.z
 );
+
+}
 
 mapTimer+=dt;
 
@@ -1465,8 +1913,10 @@ notify("Локальное сохранение может быть недост
 }
 
 }catch(error){
+
 document.getElementById("panel").textContent=
 "Ошибка загрузки: "+error.message;
+
 }
 </script>
 </body>
