@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CHEHOV RP 0.0.4.9</title>
+<title>CHEHOV RP 0.0.4.10</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial,sans-serif;touch-action:none}
@@ -39,7 +39,7 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 
 <div id="hud">
 <div id="logo">CHEHOV <span class="red">RP</span></div>
-<div class="small">ALPHA 0.0.4.9 | PERSONAL PARKING</div>
+<div class="small">ALPHA 0.0.4.10 | PARKING FIX</div>
 <div id="money">5 000 ₽</div>
 <div>❤️ 100</div>
 <div id="health"></div>
@@ -256,7 +256,10 @@ box(3.5,0.02,0.13,0xe8e8e8,i,0.045,0);
 for(const s of [-1,1]){
 for(const z of [-62,62]){
 box(3,0.15,105,0xaaa9a5,s*8.5,0.04,z);
-box(105,0.15,3,0xaaa9a5,z,0.04,s*8.5);
+if(s===1&&z===62){
+box(11.5,0.15,3,0xaaa9a5,15.25,0.04,8.5);
+box(80.5,0.15,3,0xaaa9a5,74.25,0.04,8.5);
+}else box(105,0.15,3,0xaaa9a5,z,0.04,s*8.5);
 }
 }
 
@@ -434,14 +437,13 @@ box(28,0.02,0.10,0xeeeeee,86,0.06,17);
 label("ОБЩАЯ ПАРКОВКА",86,3.5,19);
 function parkingSlot(i){return {x:73.75+i*3.5,z:14};}
 // Личная парковка рядом с автосалоном, в свободном промежутке между зданиями.
-ground(13,9,24,9,"#55565a",0.1);
-ground(6,5,14,9,"#55565a",0.1);
-for(let i=0;i<=3;i++)box(0.10,0.02,6,0xeeeeee,18.75+i*3.5,0.065,9);
-box(10.5,0.02,0.10,0xeeeeee,24,0.065,12);
-label("ЛИЧНАЯ ПАРКОВКА",24,3.5,13);
+ground(13,7.5,27.5,10.5,"#55565a",0.1);
+for(let i=0;i<=3;i++)box(0.10,0.02,5.5,0xeeeeee,21.75+i*3.5,0.065,10.5);
+box(10.5,0.02,0.10,0xeeeeee,27,0.065,13.25);
+label("ЛИЧНАЯ ПАРКОВКА",27,3.5,13.5);
 function ownedSlot(id){
 const i=Math.max(0,catalog.findIndex(item=>item.id===id));
-return {x:20.5+i*3.5,z:9};
+return {x:23.5+i*3.5,z:10.5};
 }
 
 function place(name,type,x,z,color){
@@ -865,6 +867,7 @@ if(!item)return;
 const p=ownedSlot(id);
 const car=createCar(p.x,p.z,item.color,item.name,"owned");
 car.ownedId=id;
+car.mesh.rotation.y=Math.PI;
 }
 
 data.owned.forEach(spawnOwned);
@@ -959,7 +962,7 @@ resetControls();
 function mainMenu(){
 openPanel(`
 <h1>CHEHOV <span class="red">RP</span></h1>
-<p>ALPHA 0.0.4.9 • PERSONAL PARKING</p>
+<p>ALPHA 0.0.4.10 • PARKING FIX</p>
 <p>Добро пожаловать в город Чехов</p>
 <button class="primary" id="play">ИГРАТЬ</button>
 <button id="help">Управление</button>
@@ -1046,7 +1049,7 @@ activeCar=null;firstPerson=false;
 cars.forEach((c,i)=>{
 const p=c.kind==="owned"?ownedSlot(c.ownedId):parkingSlot(i);
 c.mesh.position.set(p.x,0,p.z);
-c.mesh.rotation.set(0,0,0);
+c.mesh.rotation.set(0,c.kind==="owned"?Math.PI:0,0);
 c.speed=0;c.driver.visible=false;c.steering.rotation.z=0;
 for(const w of c.wheels){w.pivot.rotation.y=0;w.spin.rotation.x=0;}
 });
@@ -1609,7 +1612,7 @@ mx(-115),mz(-7),230*scale,14*scale
 
 ctx.fillStyle="#777777";
 ctx.fillRect(mx(71),mz(7),30*scale,12*scale);
-ctx.fillRect(mx(17.5),mz(4.5),13*scale,9*scale);
+ctx.fillRect(mx(21),mz(6.75),13*scale,7.5*scale);
 ctx.fillStyle="#b5b0a7";
 
 for(const b of buildings){
