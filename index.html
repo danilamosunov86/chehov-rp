@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CHEHOV RP 0.0.4.8</title>
+<title>CHEHOV RP 0.0.4.9</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial,sans-serif;touch-action:none}
@@ -39,7 +39,7 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 
 <div id="hud">
 <div id="logo">CHEHOV <span class="red">RP</span></div>
-<div class="small">ALPHA 0.0.4.8 | ADMIN UPDATE</div>
+<div class="small">ALPHA 0.0.4.9 | PERSONAL PARKING</div>
 <div id="money">5 000 ₽</div>
 <div>❤️ 100</div>
 <div id="health"></div>
@@ -433,6 +433,16 @@ box(0.10,0.02,6,0xeeeeee,72+i*3.5,0.06,14);
 box(28,0.02,0.10,0xeeeeee,86,0.06,17);
 label("ОБЩАЯ ПАРКОВКА",86,3.5,19);
 function parkingSlot(i){return {x:73.75+i*3.5,z:14};}
+// Личная парковка рядом с автосалоном, в свободном промежутке между зданиями.
+ground(13,9,24,9,"#55565a",0.1);
+ground(6,5,14,9,"#55565a",0.1);
+for(let i=0;i<=3;i++)box(0.10,0.02,6,0xeeeeee,18.75+i*3.5,0.065,9);
+box(10.5,0.02,0.10,0xeeeeee,24,0.065,12);
+label("ЛИЧНАЯ ПАРКОВКА",24,3.5,13);
+function ownedSlot(id){
+const i=Math.max(0,catalog.findIndex(item=>item.id===id));
+return {x:20.5+i*3.5,z:9};
+}
 
 function place(name,type,x,z,color){
 const ring=new THREE.Mesh(
@@ -852,9 +862,9 @@ const catalog=[
 function spawnOwned(id){
 const item=catalog.find(c=>c.id===id);
 if(!item)return;
-const n=cars.filter(c=>c.kind==="owned").length;
-const p=parkingSlot(5+n);
-createCar(p.x,p.z,item.color,item.name,"owned");
+const p=ownedSlot(id);
+const car=createCar(p.x,p.z,item.color,item.name,"owned");
+car.ownedId=id;
 }
 
 data.owned.forEach(spawnOwned);
@@ -949,7 +959,7 @@ resetControls();
 function mainMenu(){
 openPanel(`
 <h1>CHEHOV <span class="red">RP</span></h1>
-<p>ALPHA 0.0.4.8 • ADMIN UPDATE</p>
+<p>ALPHA 0.0.4.9 • PERSONAL PARKING</p>
 <p>Добро пожаловать в город Чехов</p>
 <button class="primary" id="play">ИГРАТЬ</button>
 <button id="help">Управление</button>
@@ -1025,7 +1035,7 @@ openPanel(`
 <h2>Админ-панель</h2>
 <p>Локальное управление городом</p>
 <p>Автомобилей: ${cars.length} · Личных: ${data.owned.length}</p>
-<p>Рестарт возвращает все машины на общую парковку. Имущество и деньги сохраняются.</p>
+<p>Рестарт возвращает городские машины на общую парковку, а личные — к автосалону. Имущество и деньги сохраняются.</p>
 <button class="primary" id="restartWorld">РЕСТАРТ ИГРЫ</button>
 <button id="back">Назад</button>
 `);
@@ -1034,13 +1044,13 @@ $("restartWorld").onclick=()=>{
 if(!confirm("Вернуть все автомобили на парковку? Прогресс сохранится."))return;
 activeCar=null;firstPerson=false;
 cars.forEach((c,i)=>{
-const p=parkingSlot(i);
+const p=c.kind==="owned"?ownedSlot(c.ownedId):parkingSlot(i);
 c.mesh.position.set(p.x,0,p.z);
 c.mesh.rotation.set(0,0,0);
 c.speed=0;c.driver.visible=false;c.steering.rotation.z=0;
 for(const w of c.wheels){w.pivot.rotation.y=0;w.spin.rotation.x=0;}
 });
-player.visible=true;player.position.set(86,0,5);player.rotation.y=0;
+player.visible=true;player.position.set(13,0,7);player.rotation.y=0;
 legs.forEach(l=>l.rotation.x=0);arms.forEach(a=>a.rotation.x=0);
 yaw=Math.PI;pitch=0.36;manualCamera=0;
 $("run").textContent="БЕГ";$("speed").style.display="none";
@@ -1143,7 +1153,7 @@ data.owned.push(item.id);
 spawnOwned(item.id);
 save();
 dealership();
-notify("Машина куплена! Она на общей парковке к востоку от центра.");
+notify("Машина куплена! Она на личной парковке рядом с автосалоном.");
 };
 
 $("catalog").appendChild(b);
@@ -1599,6 +1609,7 @@ mx(-115),mz(-7),230*scale,14*scale
 
 ctx.fillStyle="#777777";
 ctx.fillRect(mx(71),mz(7),30*scale,12*scale);
+ctx.fillRect(mx(17.5),mz(4.5),13*scale,9*scale);
 ctx.fillStyle="#b5b0a7";
 
 for(const b of buildings){
