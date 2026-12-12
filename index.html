@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>CHEHOV RP</title>
+<style>
+*{box-sizing:border-box;touch-action:none}
+body{margin:0;overflow:hidden;background:#222;font-family:Arial;color:white}
+canvas{display:block}
+#hud{position:absolute;top:20px;left:15px;z-index:2;text-shadow:1px 2px 4px black}
+#logo{font-size:26px;font-weight:bold}
+#logo span{color:#ff3434}
+#money{color:#76ff91;margin-top:12px}
+#controls{position:absolute;bottom:30px;left:20px;display:grid;grid-template-columns:repeat(3,60px);gap:6px}
+button{width:60px;height:60px;background:#0007;color:white;border:1px solid #fff8;border-radius:15px;font-size:25px;user-select:none;-webkit-user-select:none}
+#run{position:absolute;right:25px;bottom:45px;width:85px;height:85px;font-size:15px;border-radius:50%}
+</style>
+</head>
+<body>
+<div id="hud">
+<div id="logo">CHEHOV <span>RP</span></div>
+<div>SERVER 01 • DEMO</div>
+<div id="money">₽ 5 000</div>
+<div>❤️ 100</div>
+</div>
+<div id="controls">
+<div></div><button data-key="up">▲</button><div></div>
+<button data-key="left">◀</button>
+<button data-key="down">▼</button>
+<button data-key="right">▶</button>
+</div>
+<button id="run" data-key="run">БЕГ</button>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xa6c8df);
+scene.fog=new THREE.Fog(0xa6c8df,65,180);
+
+const camera=new THREE.PerspectiveCamera(
+65,innerWidth/innerHeight,0.1,300);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+document.body.prepend(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x555544,2));
+const sun=new THREE.DirectionalLight(0xffeed5,2);
+sun.position.set(30,60,20);
+scene.add(sun);
+
+function box(w,h,d,color,x,y,z,parent=scene){
+const mesh=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+new THREE.MeshStandardMaterial({color})
+);
+mesh.position.set(x,y,z);
+parent.add(mesh);
+return mesh;
+}
+
+box(240,0.3,240,0x667b49,0,-0.2,0);
+box(12,0.1,220,0x383838,0,0,0);
+box(220,0.1,12,0x383838,0,0,0);
+
+for(let i=-100;i<100;i+=6){
+box(0.15,0.03,3,0xffffff,0,0.08,i);
+box(3,0.03,0.15,0xffffff,i,0.08,0);
+}
+
+for(let side of [-1,1]){
+for(let z=-80;z<=80;z+=26){
+if(Math.abs(z)<12)continue;
+let x=side*20;
+box(15,15,19,0xb7b0a3,x,7.5,z);
+box(15.5,0.4,19.5,0x555555,x,15,z);
+for(let f=0;f<5;f++){
+for(let j=-6;j<=6;j+=4){
+box(0.08,1.5,2,0x48677b,
+x-side*7.53,2+f*2.7,z+j);
+}
+}
+}
+}
+
+for(let i=0;i<36;i++){
+let z=(i%18)*11-95;
+let x=i<18?-9:9;
+if(Math.abs(z)<10)continue;
+box(0.4,3,0.4,0x695039,x,1.5,z);
+let tree=new THREE.Mesh(
+new THREE.SphereGeometry(2,8,8),
+new THREE.MeshStandardMaterial({color:0x365e32})
+);
+tree.position.set(x,4,z);
+scene.add(tree);
+}
+
+const player=new THREE.Group();
+scene.add(player);
+player.position.set(3,0,5);
+
+box(0.65,0.8,0.35,0x263e62,0,1.1,0,player);
+box(0.35,0.4,0.35,0xd4a17d,0,1.7,0,player);
+box(0.36,0.12,0.36,0x392c22,0,1.94,0,player);
+const leg1=box(0.25,0.7,0.28,0x222222,-0.17,0.35,0,player);
+const leg2=box(0.25,0.7,0.28,0x222222,0.17,0.35,0,player);
+box(0.2,0.7,0.25,0x263e62,-0.43,1.1,0,player);
+box(0.2,0.7,0.25,0x263e62,0.43,1.1,0,player);
+
+const keys={};
+document.querySelectorAll('button').forEach(b=>{
+b.onpointerdown=e=>{
+e.preventDefault();
+b.setPointerCapture(e.pointerId);
+keys[b.dataset.key]=true;
+};
+b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{
+keys[b.dataset.key]=false;
+};
+});
+
+const clock=new THREE.Clock();
+camera.position.set(3,5,13);
+
+function animate(){
+requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),0.05);
+let dx=(keys.right?1:0)-(keys.left?1:0);
+let dz=(keys.down?1:0)-(keys.up?1:0);
+let moving=dx||dz;
+if(moving){
+let length=Math.hypot(dx,dz);
+let speed=keys.run?8:4;
+player.position.x+=dx/length*speed*dt;
+player.position.z+=dz/length*speed*dt;
+player.rotation.y=Math.atan2(dx,dz);
+leg1.rotation.x=Math.sin(performance.now()*0.012)*0.5;
+leg2.rotation.x=-leg1.rotation.x;
+}else{
+leg1.rotation.x=0;
+leg2.rotation.x=0;
+}
+player.position.x=THREE.MathUtils.clamp(player.position.x,-110,110);
+player.position.z=THREE.MathUtils.clamp(player.position.z,-110,110);
+const target=new THREE.Vector3(
+player.position.x,
+player.position.y+4.5,
+player.position.z+7
+);
+camera.position.lerp(target,1-Math.exp(-6*dt));
+camera.lookAt(player.position.x,1.1,player.position.z);
+renderer.render(scene,camera);
+}
+animate();
+
+addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
