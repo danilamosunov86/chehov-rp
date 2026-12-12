@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CHEHOV RP 0.0.4.11</title>
+<title>CHEHOV RP 0.0.4.12</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial,sans-serif;touch-action:none}
@@ -39,9 +39,9 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 
 <div id="hud">
 <div id="logo">CHEHOV <span class="red">RP</span></div>
-<div class="small">ALPHA 0.0.4.11 | PARKING EXPANSION</div>
+<div class="small">ALPHA 0.0.4.12 | WORLD RESTART</div>
 <div id="money">5 000 ₽</div>
-<div>❤️ 100</div>
+<div id="healthValue">❤️ 100</div>
 <div id="health"></div>
 <div id="time">12:00</div>
 <div id="jobHud" class="small"></div>
@@ -963,7 +963,7 @@ resetControls();
 function mainMenu(){
 openPanel(`
 <h1>CHEHOV <span class="red">RP</span></h1>
-<p>ALPHA 0.0.4.11 • PARKING EXPANSION</p>
+<p>ALPHA 0.0.4.12 • WORLD RESTART</p>
 <p>Добро пожаловать в город Чехов</p>
 <button class="primary" id="play">ИГРАТЬ</button>
 <button id="help">Управление</button>
@@ -1039,14 +1039,19 @@ openPanel(`
 <h2>Админ-панель</h2>
 <p>Локальное управление городом</p>
 <p>Автомобилей: ${cars.length} · Личных: ${data.owned.length}</p>
-<p>Рестарт возвращает городские машины на общую парковку, а личные — к автосалону. Имущество и деньги сохраняются.</p>
+<p>Рестарт сбрасывает время, здоровье, активную работу и положение персонажа. Все машины возвращаются на парковки. Деньги, паспорт, имущество и статистика сохраняются.</p>
 <button class="primary" id="restartWorld">РЕСТАРТ ИГРЫ</button>
 <button id="back">Назад</button>
 `);
 $("back").onclick=mainMenu;
 $("restartWorld").onclick=()=>{
-if(!confirm("Вернуть все автомобили на парковку? Прогресс сохранится."))return;
+if(!confirm("Перезапустить город? Активный заказ будет отменён. Прогресс сохранится."))return;
 activeCar=null;firstPerson=false;
+job=null;marker.visible=false;
+$("jobHud").textContent="";
+gameHour=12;lightTimer=0.25;updateTime(0);
+$("healthValue").textContent="❤️ 100";
+$("health").style.width="105px";
 cars.forEach((c,i)=>{
 const p=c.kind==="owned"?ownedSlot(c.ownedId):parkingSlot(i);
 c.mesh.position.set(p.x,0,p.z);
@@ -1054,13 +1059,13 @@ c.mesh.rotation.set(0,c.kind==="owned"?Math.PI:0,0);
 c.speed=0;c.driver.visible=false;c.steering.rotation.z=0;
 for(const w of c.wheels){w.pivot.rotation.y=0;w.spin.rotation.x=0;}
 });
-player.visible=true;player.position.set(13,0,7);player.rotation.y=0;
+player.visible=true;player.position.set(2,0,5);player.rotation.y=0;
 legs.forEach(l=>l.rotation.x=0);arms.forEach(a=>a.rotation.x=0);
 yaw=Math.PI;pitch=0.36;manualCamera=0;
 $("run").textContent="БЕГ";$("speed").style.display="none";
 $("action").textContent="ДЕЙСТВИЕ";$("hint").textContent="Все машины на парковке";
 resetControls();save();closePanel();
-notify("Рестарт выполнен. Все машины на парковке.");
+notify("Город перезапущен. Прогресс сохранён.");
 };
 }
 
