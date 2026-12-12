@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CHEHOV RP 0.0.4</title>
+<title>CHEHOV RP 0.0.4.7</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial,sans-serif;touch-action:none}
@@ -39,7 +39,7 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 
 <div id="hud">
 <div id="logo">CHEHOV <span class="red">RP</span></div>
-<div class="small">CHEHOV RP v0.0.4.6 — Full Reset</div>
+<div class="small">ALPHA 0.0.4.7 | RESET FIX</div>
 <div id="money">5 000 ₽</div>
 <div>❤️ 100</div>
 <div id="health"></div>
@@ -938,13 +938,41 @@ resetControls();
 function mainMenu(){
 openPanel(`
 <h1>CHEHOV <span class="red">RP</span></h1>
-<p>ALPHA 0.0.4 • CAR UPDATE</p>
+<p>ALPHA 0.0.4.7 • RESET FIX</p>
 <p>Добро пожаловать в город Чехов</p>
 <button class="primary" id="play">ИГРАТЬ</button>
 <button id="help">Управление</button>
 <button id="stats">Статистика</button>
+<button class="primary" id="resetGame">НАЧАТЬ ЗАНОВО</button>
 <p>Одиночный режим</p>
 `);
+
+$("resetGame").onclick=()=>{
+if(!confirm("Удалить весь прогресс и начать заново?"))return;
+const fresh={name:"",id:Math.floor(10000+Math.random()*90000),money:5000,bank:0,owned:[],deliveries:0,trips:0};
+try{localStorage.setItem("chehov003",JSON.stringify(fresh));}
+catch(e){notify("Ошибка сохранения");return;}
+for(const key of Object.keys(data))delete data[key];
+Object.assign(data,fresh);
+for(let i=cars.length-1;i>=0;i--){
+if(cars[i].kind==="owned"){scene.remove(cars[i].mesh);cars.splice(i,1);}
+}
+const starts=[[4,12],[-4,-18],[-4,42],[15,5],[15,18]];
+cars.forEach((c,i)=>{
+c.speed=0;c.driver.visible=false;
+if(starts[i])c.mesh.position.set(starts[i][0],0,starts[i][1]);
+c.mesh.rotation.y=0;c.steering.rotation.z=0;
+for(const w of c.wheels){w.pivot.rotation.y=0;w.spin.rotation.x=0;}
+});
+activeCar=null;firstPerson=false;job=null;marker.visible=false;
+player.visible=true;player.position.set(2,0,5);player.rotation.y=0;
+legs.forEach(l=>l.rotation.x=0);arms.forEach(a=>a.rotation.x=0);
+yaw=0;pitch=0.36;manualCamera=0;gameHour=12;
+$("jobHud").textContent="";$("time").textContent="12:00";
+$("run").textContent="БЕГ";$("speed").style.display="none";
+$("action").textContent="ДЕЙСТВИЕ";$("hint").textContent="Найди работу или автомобиль";
+resetControls();save();registration();
+};
 
 $("play").onclick=()=>{
 if(!data.name)registration();
@@ -1918,86 +1946,6 @@ document.getElementById("panel").textContent=
 "Ошибка загрузки: "+error.message;
 
 }
-</script>
-  <script>
-function resetProgress(){
-  if(confirm("Удалить весь прогресс и начать игру заново?")){
-    localStorage.removeItem("chehov003");
-    location.reload();
-  }
-}
-</script>
-
-<button onclick="resetProgress()" style="
-position:fixed;
-top:10px;
-left:50%;
-transform:translateX(-50%);
-background:#c62828;
-color:white;
-padding:10px 16px;
-border:0;
-border-radius:10px;
-font-weight:bold;
-z-index:9999;
-">
-НАЧАТЬ ЗАНОВО
-</button>
-  <script>
-(function(){
-  const panel = document.getElementById("panel");
-
-  function updateMenu(){
-    if(!panel.querySelector("#play")) return;
-
-    const old = panel.querySelector("#resetProgress")
-      || panel.querySelector("#resetBtn");
-
-    if(old) old.remove();
-
-    if(panel.querySelector("#fullReset")) return;
-
-    const btn = document.createElement("button");
-    btn.id = "fullReset";
-    btn.className = "primary";
-    btn.textContent = "НАЧАТЬ ЗАНОВО";
-
-    btn.onclick = function(){
-      if(!confirm("Удалить весь прогресс игры?")) return;
-
-      const fresh = {
-        name:"",
-        id:Math.floor(10000+Math.random()*90000),
-        money:5000,
-        bank:0,
-        owned:[],
-        deliveries:0,
-        trips:0
-      };
-
-      try{
-        localStorage.setItem("chehov003",JSON.stringify(fresh));
-
-        window.addEventListener("pagehide",function(){
-          localStorage.setItem("chehov003",JSON.stringify(fresh));
-        });
-
-        const url = new URL(location.href);
-        url.searchParams.set("reset",Date.now());
-        location.replace(url.href);
-
-      }catch(e){
-        alert("Ошибка сброса сохранения");
-      }
-    };
-
-    panel.appendChild(btn);
-  }
-
-  const observer = new MutationObserver(updateMenu);
-  observer.observe(panel,{childList:true});
-  updateMenu();
-})();
 </script>
 </body>
 </html>
