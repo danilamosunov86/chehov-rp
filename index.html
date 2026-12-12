@@ -1293,7 +1293,7 @@ if(Math.abs(c.speed)<0.03)c.speed=0;
 
 // ИСПРАВЛЕННЫЙ РУЛЬ
 // Влево — налево, вправо — направо
-c.mesh.rotation.y-=joyX*
+c.mesh.rotation.y+=joyX*
 Math.min(Math.abs(c.speed)/3,1)*
 Math.sign(c.speed)*1.5*dt;
 
