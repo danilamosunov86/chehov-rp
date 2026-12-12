@@ -1686,7 +1686,7 @@ if(Math.abs(c.speed)<0.03)c.speed=0;
 
 // Правильное направление руля
 
-const turn=joyX*
+const turn=-joyX*
 Math.min(Math.abs(c.speed)/3,1)*
 Math.sign(c.speed)*1.5*dt;
 
@@ -1716,14 +1716,14 @@ c.speed=0;
 
 for(const w of c.wheels){
 
-const desired=w.front?joyX*0.45:0;
+const desired=w.front?-joyX*0.45:0;
 
 w.pivot.rotation.y+=
 (desired-w.pivot.rotation.y)*
 Math.min(1,dt*12);
 }
 
-c.steering.rotation.z=-joyX*0.8;
+c.steering.rotation.z=joyX*0.8;
 
 player.position.copy(c.mesh.position);
 target.copy(c.mesh.position);
