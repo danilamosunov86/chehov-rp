@@ -4,11 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CHEHOV RP — REAL LIFE</title>
+<title>CHEHOV RP 0.0.3.1</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial,sans-serif;touch-action:none}
-#world{position:fixed;inset:0;touch-action:none}
+body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial;touch-action:none}
+#world{position:fixed;inset:0}
 #hud{position:fixed;top:15px;left:15px;text-shadow:0 2px 5px black;pointer-events:none}
 #logo{font-size:25px;font-weight:900}
 .red{color:#ff3838}
@@ -17,7 +17,7 @@ body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial,s
 #health{width:105px;height:6px;background:#ff4040;border-radius:8px;margin:6px 0}
 #map{position:fixed;right:12px;top:15px;width:110px;height:110px;border:3px solid #ffffff99;border-radius:50%}
 button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius:12px;padding:12px;font-weight:bold;touch-action:none}
-#joy{position:fixed;bottom:25px;left:20px;width:120px;height:120px;border:2px solid #ffffff88;border-radius:50%;background:#0005;touch-action:none}
+#joy{position:fixed;bottom:25px;left:20px;width:120px;height:120px;border:2px solid #ffffff88;border-radius:50%;background:#0005}
 #stick{position:absolute;left:35px;top:35px;width:46px;height:46px;border:2px solid white;background:#ffffff88;border-radius:50%;pointer-events:none}
 #action,#run{position:fixed;right:18px;width:74px;height:74px;border-radius:50%;font-size:11px}
 #action{bottom:112px}
@@ -25,7 +25,7 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 #toolbar{position:fixed;right:12px;top:138px;display:flex;flex-direction:column;gap:6px}
 #toolbar button{font-size:18px;padding:9px}
 #hint{position:fixed;bottom:170px;left:50%;transform:translateX(-50%);background:#000a;border-radius:9px;padding:9px;font-size:12px;text-align:center;max-width:65%;pointer-events:none}
-#speed{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);font-size:30px;font-weight:bold;text-shadow:0 2px 5px black;display:none}
+#speed{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);font-size:26px;font-weight:bold;text-shadow:0 2px 5px black;display:none}
 #overlay{position:fixed;inset:0;background:#10151de8;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
 #panel{width:100%;max-width:380px;max-height:90%;overflow:auto;background:#202730;border:1px solid #ffffff33;border-radius:20px;padding:22px;text-align:center;touch-action:pan-y}
 #panel button{display:block;width:100%;margin:9px 0;background:#303b48}
@@ -33,15 +33,14 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 #panel input{width:100%;padding:13px;border:1px solid #777;border-radius:8px;background:#15191e;color:white;font-size:16px;margin:7px 0}
 #panel p{font-size:14px;line-height:1.5;color:#d5d9de}
 #toast{position:fixed;top:40%;left:50%;transform:translateX(-50%);background:#161c25ee;border-radius:10px;padding:14px;z-index:30;display:none;text-align:center;max-width:85%;pointer-events:none}
-h1{margin:10px 0}
 </style>
 </head>
 <body>
 
 <div id="hud">
 <div id="logo">CHEHOV <span class="red">RP</span></div>
-<div class="small">ALPHA 0.0.3 | REAL LIFE</div>
-<div id="money">₽ 5 000</div>
+<div class="small">ALPHA 0.0.3.1 | REAL LIFE</div>
+<div id="money">5 000 ₽</div>
 <div>❤️ 100</div>
 <div id="health"></div>
 <div id="time">12:00</div>
@@ -66,7 +65,7 @@ h1{margin:10px 0}
 <div id="overlay">
 <div id="panel">
 <h1>CHEHOV <span class="red">RP</span></h1>
-<p>Загрузка игрового мира...</p>
+<p>Загрузка города...</p>
 </div>
 </div>
 
@@ -79,8 +78,8 @@ const $=id=>document.getElementById(id);
 const clamp=THREE.MathUtils.clamp;
 const rub=n=>Math.round(n).toLocaleString("ru-RU")+" ₽";
 
-let storageOK=true;
 let saved={};
+let storageOK=true;
 
 try{
 saved=JSON.parse(localStorage.getItem("chehov003")||"{}")||{};
@@ -102,10 +101,6 @@ function save(){
 try{
 localStorage.setItem("chehov003",JSON.stringify(data));
 }catch(e){storageOK=false}
-updateHUD();
-}
-
-function updateHUD(){
 $("money").textContent=rub(data.money);
 }
 
@@ -152,6 +147,7 @@ scene.add(ambient);
 const sun=new THREE.DirectionalLight(
 0xffe6bc,2.4
 );
+
 sun.position.set(45,70,30);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
@@ -167,7 +163,6 @@ const buildings=[];
 const cars=[];
 const places=[];
 const lamps=[];
-
 const materials=new Map();
 
 function mat(color){
@@ -216,18 +211,15 @@ const a=Math.random()*noise;
 ctx.fillStyle=Math.random()>0.5?
 "rgba(255,255,255,"+a+")":
 "rgba(0,0,0,"+a+")";
-ctx.fillRect(
-Math.random()*256,
-Math.random()*256,1,1
-);
+ctx.fillRect(Math.random()*256,
+Math.random()*256,1,1);
 }
 
 const t=new THREE.CanvasTexture(c);
 t.wrapS=t.wrapT=THREE.RepeatWrapping;
 t.colorSpace=THREE.SRGBColorSpace;
-t.anisotropy=Math.min(
-4,renderer.capabilities.getMaxAnisotropy()
-);
+t.anisotropy=Math.min(4,
+renderer.capabilities.getMaxAnisotropy());
 return t;
 }
 
@@ -241,6 +233,7 @@ new THREE.MeshStandardMaterial({
 map:t,roughness:1
 })
 );
+
 m.rotation.x=-Math.PI/2;
 m.position.set(x,0.015,z);
 m.receiveShadow=true;
@@ -288,10 +281,8 @@ ctx.fillRect(0,0,256,512);
 
 for(let i=0;i<6000;i++){
 ctx.fillStyle="rgba(0,0,0,0.035)";
-ctx.fillRect(
-Math.random()*256,
-Math.random()*512,2,2
-);
+ctx.fillRect(Math.random()*256,
+Math.random()*512,2,2);
 }
 
 const fh=512/floors;
@@ -306,17 +297,13 @@ const wy=f*fh+fh*0.2;
 
 ctx.fillStyle="#85827c";
 ctx.fillRect(wx-2,wy-2,36,fh*0.55+4);
-
 ctx.fillStyle="#dedbd1";
 ctx.fillRect(wx,wy,32,fh*0.55);
-
 ctx.fillStyle=Math.random()>0.2?
 "#405969":"#aaa18b";
 ctx.fillRect(wx+3,wy+3,26,fh*0.55-6);
-
 ctx.fillStyle="#b9b9b9";
 ctx.fillRect(wx+15,wy,2,fh*0.55);
-
 ctx.fillStyle="#77756e";
 ctx.fillRect(wx-2,wy+fh*0.55,36,4);
 }
@@ -398,7 +385,6 @@ emissiveIntensity:0
 
 box(0.55,0.15,0.35,lm,
 x-Math.sign(x)*1.2,5.9,z);
-
 lamps.push(lm);
 }
 
@@ -414,14 +400,14 @@ for(let z=2;z<23;z+=4){
 box(9,0.02,0.1,0xdddddd,15,0.05,z);
 }
 
-function label(text,x,y,z,color){
+function label(text,x,y,z){
 const c=document.createElement("canvas");
 c.width=512;
 c.height=128;
 const ctx=c.getContext("2d");
 ctx.fillStyle="#18202a";
 ctx.fillRect(0,0,512,128);
-ctx.fillStyle=color;
+ctx.fillStyle="white";
 ctx.font="bold 48px Arial";
 ctx.textAlign="center";
 ctx.textBaseline="middle";
@@ -437,7 +423,6 @@ new THREE.SpriteMaterial({map:t})
 sprite.position.set(x,y,z);
 sprite.scale.set(7,1.75,1);
 scene.add(sprite);
-return sprite;
 }
 
 function place(name,type,x,z,color){
@@ -451,8 +436,7 @@ ring.rotation.x=-Math.PI/2;
 ring.position.set(x,0.12,z);
 scene.add(ring);
 
-label(name,x,3.5,z,"#ffffff");
-
+label(name,x,3.5,z);
 places.push({name,type,x,z,color});
 }
 
@@ -495,28 +479,34 @@ box(1.48,0.12,1.65,paint,0,1.72,-0.15,g);
 box(1.65,0.15,1.15,paint,0,1.12,1.35,g);
 box(1.65,0.12,0.8,paint,0,1.12,-1.6,g);
 
+const wheels=[];
+
 for(const s of [-1,1]){
 box(0.58,0.22,0.08,0xfff0cc,s*0.58,0.9,2.12,g);
 box(0.46,0.2,0.08,0xb80000,s*0.62,0.9,-2.12,g);
 box(0.23,0.15,0.3,paint,s*1.03,1.27,0.65,g);
 
 for(const z0 of [-1.35,1.35]){
+const pivot=new THREE.Group();
+pivot.position.set(s*0.91,0.36,z0);
+g.add(pivot);
+
 const wheel=new THREE.Mesh(
 new THREE.CylinderGeometry(0.36,0.36,0.24,18),
 mat(0x171717)
 );
 wheel.rotation.z=Math.PI/2;
-wheel.position.set(s*0.91,0.36,z0);
 wheel.castShadow=true;
-g.add(wheel);
+pivot.add(wheel);
 
 const hub=new THREE.Mesh(
 new THREE.CylinderGeometry(0.21,0.21,0.26,12),
 mat(0xa6a6a6)
 );
 hub.rotation.z=Math.PI/2;
-hub.position.copy(wheel.position);
-g.add(hub);
+pivot.add(hub);
+
+wheels.push(pivot);
 }
 
 for(const z0 of [-0.55,0.45]){
@@ -534,7 +524,7 @@ if(kind==="taxi"){
 box(0.65,0.22,0.35,0xffcc00,0,1.9,0,g);
 }
 
-const car={mesh:g,name,kind,speed:0};
+const car={mesh:g,name,kind,speed:0,wheels};
 cars.push(car);
 return car;
 }
@@ -571,15 +561,13 @@ ellipsoid(0.16,0.21,0.16,0xd4a17d,0,1.88,0,player);
 ellipsoid(0.17,0.11,0.17,0x34291f,0,2.01,-0.02,player);
 ellipsoid(0.045,0.055,0.055,0xd4a17d,0,1.87,0.15,player);
 
-for(const s of [-1,1]){
-ellipsoid(0.035,0.065,0.035,0xd4a17d,s*0.16,1.88,0,player);
-ellipsoid(0.025,0.018,0.012,0x333333,s*0.065,1.92,0.145,player);
-}
-
 const legs=[];
 const arms=[];
 
 for(const s of [-1,1]){
+ellipsoid(0.035,0.065,0.035,0xd4a17d,s*0.16,1.88,0,player);
+ellipsoid(0.025,0.018,0.012,0x333333,s*0.065,1.92,0.145,player);
+
 const leg=new THREE.Group();
 leg.position.set(s*0.14,0.88,0);
 player.add(leg);
@@ -606,6 +594,10 @@ let yaw=0,pitch=0.36;
 let paused=true;
 let job=null;
 let gameHour=12;
+let joyId=null;
+let lookId=null;
+let lastX=0,lastY=0;
+let manualCamera=0;
 
 const marker=new THREE.Mesh(
 new THREE.CylinderGeometry(1.2,1.2,3,24,1,true),
@@ -623,6 +615,8 @@ scene.add(marker);
 function resetControls(){
 joyX=joyY=0;
 running=false;
+joyId=null;
+lookId=null;
 $("stick").style.transform="translate(0,0)";
 }
 
@@ -642,12 +636,12 @@ resetControls();
 function mainMenu(){
 openPanel(`
 <h1>CHEHOV <span class="red">RP</span></h1>
-<p>REAL LIFE • ALPHA 0.0.3</p>
+<p>REAL LIFE • ALPHA 0.0.3.1</p>
 <p>Добро пожаловать в город Чехов</p>
 <button class="primary" id="play">ИГРАТЬ</button>
 <button id="help">Управление</button>
 <button id="stats">Статистика</button>
-<p>Одиночный режим<br>Бесплатная версия</p>
+<p>Одиночный режим</p>
 `);
 
 $("play").onclick=()=>{
@@ -712,6 +706,7 @@ openPanel(`
 <p>Статус: гражданин</p>
 <button id="close">Закрыть</button>
 `);
+
 $("personName").textContent=data.name||"Не зарегистрирован";
 $("close").onclick=closePanel;
 }
@@ -759,6 +754,7 @@ if(data.money<item.price){
 notify("Недостаточно денег");
 return;
 }
+
 if(data.owned.includes(item.id))return;
 
 data.money-=item.price;
@@ -766,7 +762,7 @@ data.owned.push(item.id);
 spawnOwned(item.id);
 save();
 dealership();
-notify("Машина куплена! Она на дороге севернее парковки.");
+notify("Машина куплена! Она на дороге возле парковки.");
 };
 
 $("catalog").appendChild(b);
@@ -894,12 +890,13 @@ notify("Заказ выполнен! +"+rub(reward));
 
 const joy=$("joy");
 const stick=$("stick");
-let joyId=null;
 
 function moveJoy(e){
 const r=joy.getBoundingClientRect();
+
 let x=e.clientX-r.left-r.width/2;
 let y=e.clientY-r.top-r.height/2;
+
 const len=Math.hypot(x,y);
 const max=38;
 
@@ -910,11 +907,17 @@ y=y/len*max;
 
 joyX=x/max;
 joyY=y/max;
-stick.style.transform="translate("+x+"px,"+y+"px)";
+
+if(Math.abs(joyX)<0.08)joyX=0;
+if(Math.abs(joyY)<0.08)joyY=0;
+
+stick.style.transform=
+"translate("+x+"px,"+y+"px)";
 }
 
 joy.onpointerdown=e=>{
 if(paused||joyId!==null)return;
+e.preventDefault();
 joyId=e.pointerId;
 joy.setPointerCapture(e.pointerId);
 moveJoy(e);
@@ -947,8 +950,6 @@ $("run").onlostpointercapture=()=>{
 running=false;
 };
 
-let lookId=null,lastX=0,lastY=0;
-
 renderer.domElement.onpointerdown=e=>{
 if(paused||lookId!==null)return;
 lookId=e.pointerId;
@@ -959,8 +960,15 @@ renderer.domElement.setPointerCapture(e.pointerId);
 
 renderer.domElement.onpointermove=e=>{
 if(paused||e.pointerId!==lookId)return;
+
 yaw-=(e.clientX-lastX)*0.007;
-pitch=clamp(pitch+(e.clientY-lastY)*0.005,0.12,1.15);
+
+pitch=clamp(
+pitch+(e.clientY-lastY)*0.005,
+0.12,1.15
+);
+
+manualCamera=3;
 lastX=e.clientX;
 lastY=e.clientY;
 };
@@ -1045,7 +1053,8 @@ player.position.z-job.z
 $("action").onclick=()=>{
 if(paused)return;
 
-if(nearJob()&&job.type==="taxi"&&activeCar){
+if(nearJob()&&job.type==="taxi"&&
+activeCar&&activeCar.kind==="taxi"){
 if(Math.abs(activeCar.speed)>1){
 notify("Сначала остановись");
 return;
@@ -1079,14 +1088,16 @@ notify("Нет места для выхода");
 return;
 }
 
+activeCar.speed=0;
 player.visible=true;
 activeCar=null;
 $("run").textContent="БЕГ";
 $("speed").style.display="none";
+resetControls();
 return;
 }
 
-if(nearJob()){
+if(nearJob()&&job.type==="courier"){
 finishJob();
 return;
 }
@@ -1107,9 +1118,13 @@ if(c){
 activeCar=c;
 c.speed=0;
 player.visible=false;
+
 yaw=c.mesh.rotation.y+Math.PI;
+manualCamera=0;
+
 $("run").textContent="ТОРМОЗ";
 $("speed").style.display="block";
+resetControls();
 }else{
 notify("Подойди к машине или организации");
 }
@@ -1137,13 +1152,20 @@ ctx.fillRect(mx(-115),mz(-7),230*scale,14*scale);
 ctx.fillStyle="#b5b0a7";
 
 for(const b of buildings){
-ctx.fillRect(mx(b.x-b.w/2),mz(b.z-b.d/2),b.w*scale,b.d*scale);
+ctx.fillRect(
+mx(b.x-b.w/2),
+mz(b.z-b.d/2),
+b.w*scale,b.d*scale
+);
 }
 
 ctx.fillStyle="#ffdf55";
 
 for(const c of cars){
-ctx.fillRect(mx(c.mesh.position.x)-2,mz(c.mesh.position.z)-2,4,4);
+ctx.fillRect(
+mx(c.mesh.position.x)-2,
+mz(c.mesh.position.z)-2,4,4
+);
 }
 
 for(const p of places){
@@ -1179,7 +1201,12 @@ ctx.fill();
 
 ctx.save();
 ctx.translate(90,90);
-ctx.rotate(yaw);
+
+const heading=activeCar?
+activeCar.mesh.rotation.y:
+player.rotation.y;
+
+ctx.rotate(Math.PI-heading);
 ctx.fillStyle="white";
 ctx.beginPath();
 ctx.moveTo(0,-9);
@@ -1244,7 +1271,10 @@ if(!paused){
 updateTime(dt);
 
 if(activeCar){
+
 const c=activeCar;
+
+// Газ и задний ход
 const throttle=-joyY;
 
 c.speed+=throttle*10*dt;
@@ -1253,24 +1283,36 @@ if(Math.abs(throttle)<0.05){
 c.speed*=Math.exp(-1.5*dt);
 }
 
-if(running)c.speed*=Math.exp(-8*dt);
+if(running){
+c.speed*=Math.exp(-8*dt);
+}
 
 c.speed=clamp(c.speed,-7,27);
 
 if(Math.abs(c.speed)<0.03)c.speed=0;
 
-c.mesh.rotation.y+=joyX*
+// ИСПРАВЛЕННЫЙ РУЛЬ
+// Влево — налево, вправо — направо
+c.mesh.rotation.y-=joyX*
 Math.min(Math.abs(c.speed)/3,1)*
 Math.sign(c.speed)*1.5*dt;
 
 const angle=c.mesh.rotation.y;
 
-const nx=c.mesh.position.x+Math.sin(angle)*c.speed*dt;
-const nz=c.mesh.position.z+Math.cos(angle)*c.speed*dt;
+const nx=c.mesh.position.x+
+Math.sin(angle)*c.speed*dt;
+
+const nz=c.mesh.position.z+
+Math.cos(angle)*c.speed*dt;
 
 if(!blocked(nx,nz,1.9,c)){
 c.mesh.position.x=nx;
 c.mesh.position.z=nz;
+
+for(const wheel of c.wheels){
+wheel.rotation.x+=c.speed*dt/0.36;
+}
+
 }else{
 c.speed=0;
 }
@@ -1278,10 +1320,24 @@ c.speed=0;
 player.position.copy(c.mesh.position);
 target.copy(c.mesh.position);
 
+// Автоматическая камера за машиной
+manualCamera=Math.max(0,manualCamera-dt);
+
+if(manualCamera===0&&lookId===null){
+const desiredYaw=c.mesh.rotation.y+Math.PI;
+
+const difference=Math.atan2(
+Math.sin(desiredYaw-yaw),
+Math.cos(desiredYaw-yaw)
+);
+
+yaw+=difference*(1-Math.exp(-7*dt));
+}
+
 $("speed").textContent=
 Math.round(Math.abs(c.speed)*3.6)+" км/ч";
 
-if(nearJob()&&job.type==="taxi"){
+if(nearJob()&&job.type==="taxi"&&c.kind==="taxi"){
 $("action").textContent="ЗАКАЗ";
 $("hint").textContent="Остановись и заверши поездку";
 }else{
@@ -1291,8 +1347,13 @@ $("hint").textContent=c.name;
 
 }else{
 
-const dx=joyX*Math.cos(yaw)+joyY*Math.sin(yaw);
-const dz=joyY*Math.cos(yaw)-joyX*Math.sin(yaw);
+// Управление относительно камеры
+const dx=joyX*Math.cos(yaw)+
+joyY*Math.sin(yaw);
+
+const dz=joyY*Math.cos(yaw)-
+joyX*Math.sin(yaw);
+
 const speed=running?8:4;
 
 const nx=player.position.x+dx*speed*dt;
@@ -1307,9 +1368,12 @@ player.position.z=nz;
 }
 
 if(Math.hypot(dx,dz)>0.08){
+
 player.rotation.y=Math.atan2(dx,dz);
 
-const a=Math.sin(performance.now()*0.012)*0.6;
+const a=Math.sin(
+performance.now()*(running?0.018:0.012)
+)*0.6;
 
 legs[0].rotation.x=a;
 legs[1].rotation.x=-a;
@@ -1324,16 +1388,17 @@ arms.forEach(a=>a.rotation.x=0);
 target.copy(player.position);
 
 const p=nearestPlace();
+const car=nearestCar();
 
-if(nearJob()){
+if(nearJob()&&job.type==="courier"){
 $("action").textContent="ЗАКАЗ";
 $("hint").textContent="Завершить заказ";
 }else if(p){
 $("action").textContent="ОТКРЫТЬ";
 $("hint").textContent=p.name;
-}else if(nearestCar()){
+}else if(car){
 $("action").textContent="В МАШИНУ";
-$("hint").textContent=nearestCar().name;
+$("hint").textContent=car.name;
 }else{
 $("action").textContent="ДЕЙСТВИЕ";
 $("hint").textContent=job?
@@ -1355,8 +1420,13 @@ target.y+1.5+Math.sin(pitch)*distance,
 target.z+Math.cos(yaw)*Math.cos(pitch)*distance
 );
 
-camera.position.lerp(camTarget,1-Math.exp(-9*dt));
-camera.lookAt(target.x,target.y+1.2,target.z);
+camera.position.lerp(
+camTarget,1-Math.exp(-9*dt)
+);
+
+camera.lookAt(
+target.x,target.y+1.2,target.z
+);
 
 mapTimer+=dt;
 
@@ -1386,7 +1456,7 @@ save();
 addEventListener("pagehide",save);
 setInterval(save,10000);
 
-updateHUD();
+save();
 mainMenu();
 animate();
 
