@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CHEHOV RP 0.0.4.7</title>
+<title>CHEHOV RP 0.0.4.8</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial,sans-serif;touch-action:none}
@@ -39,7 +39,7 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 
 <div id="hud">
 <div id="logo">CHEHOV <span class="red">RP</span></div>
-<div class="small">ALPHA 0.0.4.7 | RESET FIX</div>
+<div class="small">ALPHA 0.0.4.8 | ADMIN UPDATE</div>
 <div id="money">5 000 ₽</div>
 <div>❤️ 100</div>
 <div id="health"></div>
@@ -423,6 +423,16 @@ sprite.position.set(x,y,z);
 sprite.scale.set(7,1.75,1);
 scene.add(sprite);
 }
+
+// Общая парковка: 8 отдельных мест, вне зданий.
+ground(30,12,86,13,"#55565a",0.1);
+ground(8,7,86,4.5,"#55565a",0.1);
+for(let i=0;i<=8;i++){
+box(0.10,0.02,6,0xeeeeee,72+i*3.5,0.06,14);
+}
+box(28,0.02,0.10,0xeeeeee,86,0.06,17);
+label("ОБЩАЯ ПАРКОВКА",86,3.5,19);
+function parkingSlot(i){return {x:73.75+i*3.5,z:14};}
 
 function place(name,type,x,z,color){
 const ring=new THREE.Mesh(
@@ -843,7 +853,8 @@ function spawnOwned(id){
 const item=catalog.find(c=>c.id===id);
 if(!item)return;
 const n=cars.filter(c=>c.kind==="owned").length;
-createCar(14,8+n*4,item.color,item.name,"owned")
+const p=parkingSlot(5+n);
+createCar(p.x,p.z,item.color,item.name,"owned");
 }
 
 data.owned.forEach(spawnOwned);
@@ -938,14 +949,17 @@ resetControls();
 function mainMenu(){
 openPanel(`
 <h1>CHEHOV <span class="red">RP</span></h1>
-<p>ALPHA 0.0.4.7 • RESET FIX</p>
+<p>ALPHA 0.0.4.8 • ADMIN UPDATE</p>
 <p>Добро пожаловать в город Чехов</p>
 <button class="primary" id="play">ИГРАТЬ</button>
 <button id="help">Управление</button>
 <button id="stats">Статистика</button>
+<button id="admin">Админ-панель</button>
 <button class="primary" id="resetGame">НАЧАТЬ ЗАНОВО</button>
 <p>Одиночный режим</p>
 `);
+
+$("admin").onclick=adminPanel;
 
 $("resetGame").onclick=()=>{
 if(!confirm("Удалить весь прогресс и начать заново?"))return;
@@ -1003,6 +1017,36 @@ openPanel(`
 <button id="back">Назад</button>
 `);
 $("back").onclick=mainMenu;
+};
+}
+
+function adminPanel(){
+openPanel(`
+<h2>Админ-панель</h2>
+<p>Локальное управление городом</p>
+<p>Автомобилей: ${cars.length} · Личных: ${data.owned.length}</p>
+<p>Рестарт возвращает все машины на общую парковку. Имущество и деньги сохраняются.</p>
+<button class="primary" id="restartWorld">РЕСТАРТ ИГРЫ</button>
+<button id="back">Назад</button>
+`);
+$("back").onclick=mainMenu;
+$("restartWorld").onclick=()=>{
+if(!confirm("Вернуть все автомобили на парковку? Прогресс сохранится."))return;
+activeCar=null;firstPerson=false;
+cars.forEach((c,i)=>{
+const p=parkingSlot(i);
+c.mesh.position.set(p.x,0,p.z);
+c.mesh.rotation.set(0,0,0);
+c.speed=0;c.driver.visible=false;c.steering.rotation.z=0;
+for(const w of c.wheels){w.pivot.rotation.y=0;w.spin.rotation.x=0;}
+});
+player.visible=true;player.position.set(86,0,5);player.rotation.y=0;
+legs.forEach(l=>l.rotation.x=0);arms.forEach(a=>a.rotation.x=0);
+yaw=Math.PI;pitch=0.36;manualCamera=0;
+$("run").textContent="БЕГ";$("speed").style.display="none";
+$("action").textContent="ДЕЙСТВИЕ";$("hint").textContent="Все машины на парковке";
+resetControls();save();closePanel();
+notify("Рестарт выполнен. Все машины на парковке.");
 };
 }
 
@@ -1099,7 +1143,7 @@ data.owned.push(item.id);
 spawnOwned(item.id);
 save();
 dealership();
-notify("Машина куплена! Она на дороге возле парковки.");
+notify("Машина куплена! Она на общей парковке к востоку от центра.");
 };
 
 $("catalog").appendChild(b);
@@ -1553,6 +1597,8 @@ ctx.fillRect(
 mx(-115),mz(-7),230*scale,14*scale
 );
 
+ctx.fillStyle="#777777";
+ctx.fillRect(mx(71),mz(7),30*scale,12*scale);
 ctx.fillStyle="#b5b0a7";
 
 for(const b of buildings){
