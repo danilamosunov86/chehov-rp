@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CHEHOV RP 0.0.4.10</title>
+<title>CHEHOV RP 0.0.4.11</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;background:#171b20;color:white;font-family:Arial,sans-serif;touch-action:none}
@@ -39,7 +39,7 @@ button{color:white;background:#171b20bb;border:1px solid #ffffff77;border-radius
 
 <div id="hud">
 <div id="logo">CHEHOV <span class="red">RP</span></div>
-<div class="small">ALPHA 0.0.4.10 | PARKING FIX</div>
+<div class="small">ALPHA 0.0.4.11 | PARKING EXPANSION</div>
 <div id="money">5 000 ₽</div>
 <div>❤️ 100</div>
 <div id="health"></div>
@@ -257,8 +257,8 @@ for(const s of [-1,1]){
 for(const z of [-62,62]){
 box(3,0.15,105,0xaaa9a5,s*8.5,0.04,z);
 if(s===1&&z===62){
-box(11.5,0.15,3,0xaaa9a5,15.25,0.04,8.5);
-box(80.5,0.15,3,0xaaa9a5,74.25,0.04,8.5);
+box(8.5,0.15,3,0xaaa9a5,13.75,0.04,8.5);
+box(78.5,0.15,3,0xaaa9a5,75.75,0.04,8.5);
 }else box(105,0.15,3,0xaaa9a5,z,0.04,s*8.5);
 }
 }
@@ -437,13 +437,14 @@ box(28,0.02,0.10,0xeeeeee,86,0.06,17);
 label("ОБЩАЯ ПАРКОВКА",86,3.5,19);
 function parkingSlot(i){return {x:73.75+i*3.5,z:14};}
 // Личная парковка рядом с автосалоном, в свободном промежутке между зданиями.
-ground(13,7.5,27.5,10.5,"#55565a",0.1);
-for(let i=0;i<=3;i++)box(0.10,0.02,5.5,0xeeeeee,21.75+i*3.5,0.065,10.5);
-box(10.5,0.02,0.10,0xeeeeee,27,0.065,13.25);
+// Wide lot in the clear strip between the road and building fronts.
+ground(18,8,27,10.5,"#55565a",0.1).position.y=0.035;
+for(let i=0;i<=3;i++)box(0.10,0.02,6,0xeeeeee,20.25+i*4.5,0.065,10.5);
+box(13.5,0.02,0.10,0xeeeeee,27,0.065,13.5);
 label("ЛИЧНАЯ ПАРКОВКА",27,3.5,13.5);
 function ownedSlot(id){
 const i=Math.max(0,catalog.findIndex(item=>item.id===id));
-return {x:23.5+i*3.5,z:10.5};
+return {x:22.5+i*4.5,z:10.5};
 }
 
 function place(name,type,x,z,color){
@@ -962,7 +963,7 @@ resetControls();
 function mainMenu(){
 openPanel(`
 <h1>CHEHOV <span class="red">RP</span></h1>
-<p>ALPHA 0.0.4.10 • PARKING FIX</p>
+<p>ALPHA 0.0.4.11 • PARKING EXPANSION</p>
 <p>Добро пожаловать в город Чехов</p>
 <button class="primary" id="play">ИГРАТЬ</button>
 <button id="help">Управление</button>
@@ -1612,7 +1613,7 @@ mx(-115),mz(-7),230*scale,14*scale
 
 ctx.fillStyle="#777777";
 ctx.fillRect(mx(71),mz(7),30*scale,12*scale);
-ctx.fillRect(mx(21),mz(6.75),13*scale,7.5*scale);
+ctx.fillRect(mx(18),mz(6.5),18*scale,8*scale);
 ctx.fillStyle="#b5b0a7";
 
 for(const b of buildings){
